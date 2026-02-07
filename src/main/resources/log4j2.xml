@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Konfiguracja Log4j2 - Daniel -->
+<Configuration status="WARN">
+    <Properties>
+        <Property name="LOG_PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level %logger{36} - %msg%n</Property>
+        <Property name="APP_LOG_ROOT">logs</Property>
+    </Properties>
+
+    <Appenders>
+        <!-- Console Appender -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+        </Console>
+
+        <!-- File Appender - wszystkie logi -->
+        <RollingFile name="FileLogger" 
+                     fileName="${APP_LOG_ROOT}/car-rental.log"
+                     filePattern="${APP_LOG_ROOT}/car-rental-%d{yyyy-MM-dd}-%i.log">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="10MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="10"/>
+        </RollingFile>
+
+        <!-- File Appender - błędy -->
+        <RollingFile name="ErrorLogger" 
+                     fileName="${APP_LOG_ROOT}/error.log"
+                     filePattern="${APP_LOG_ROOT}/error-%d{yyyy-MM-dd}-%i.log">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <Filters>
+                <ThresholdFilter level="ERROR" onMatch="ACCEPT" onMismatch="DENY"/>
+            </Filters>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="10MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="10"/>
+        </RollingFile>
+
+        <!-- File Appender - rezerwacje (business logic) -->
+        <RollingFile name="ReservationLogger" 
+                     fileName="${APP_LOG_ROOT}/reservations.log"
+                     filePattern="${APP_LOG_ROOT}/reservations-%d{yyyy-MM-dd}-%i.log">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="5MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+
+        <!-- File Appender - płatności -->
+        <RollingFile name="PaymentLogger" 
+                     fileName="${APP_LOG_ROOT}/payments.log"
+                     filePattern="${APP_LOG_ROOT}/payments-%d{yyyy-MM-dd}-%i.log">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="5MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+    </Appenders>
+
+    <Loggers>
+        <!-- Logger dla rezerwacji -->
+        <Logger name="com.carrental.service.ReservationService" level="info" additivity="false">
+            <AppenderRef ref="ReservationLogger"/>
+            <AppenderRef ref="Console"/>
+        </Logger>
+
+        <!-- Logger dla płatności -->
+        <Logger name="com.carrental.service.PaymentService" level="info" additivity="false">
+            <AppenderRef ref="PaymentLogger"/>
+            <AppenderRef ref="Console"/>
+        </Logger>
+
+        <!-- Logger dla zewnętrznego API -->
+        <Logger name="com.carrental.service.ExternalPaymentService" level="debug" additivity="false">
+            <AppenderRef ref="PaymentLogger"/>
+            <AppenderRef ref="Console"/>
+        </Logger>
+
+        <!-- Logger główny aplikacji -->
+        <Logger name="com.carrental" level="debug" additivity="false">
+            <AppenderRef ref="FileLogger"/>
+            <AppenderRef ref="ErrorLogger"/>
+            <AppenderRef ref="Console"/>
+        </Logger>
+
+        <!-- Root Logger -->
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="FileLogger"/>
+            <AppenderRef ref="ErrorLogger"/>
+        </Root>
+    </Loggers>
+</Configuration>
